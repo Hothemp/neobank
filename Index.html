@@ -1,0 +1,1663 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>НЕОБАНК — Платформа автоматизации</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --navy: #0B1D3A;
+  --navy-deep: #061229;
+  --navy-mid: #142D54;
+  --navy-light: #1C3A6B;
+  --gold: #C5A55A;
+  --gold-light: #D4BC7C;
+  --gold-dim: #8A7A4A;
+  --gold-glow: rgba(197, 165, 90, 0.15);
+  --cream: #F5F2EC;
+  --cream-dark: #E8E4DC;
+  --white: #FFFFFF;
+  --text-dark: #1A1A1A;
+  --text-mid: #5A5A5A;
+  --green: #2E7D5B;
+  --green-light: #3A9E73;
+  --red: #C0392B;
+  --red-light: #E74C3C;
+  --amber: #D4A017;
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-body: 'Outfit', system-ui, sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--navy-deep);
+  color: var(--white);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ===== SCROLL ANIMATIONS ===== */
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal-left {
+  opacity: 0;
+  transform: translateX(-60px);
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal-left.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+.reveal-right {
+  opacity: 0;
+  transform: translateX(60px);
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal-right.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+.reveal-scale {
+  opacity: 0;
+  transform: scale(0.85);
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal-scale.visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Stagger children */
+.stagger > * { transition-delay: calc(var(--i, 0) * 0.1s); }
+
+/* ===== NOISE TEXTURE ===== */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* ===== NAV ===== */
+.nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  padding: 1.2rem 3rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(180deg, rgba(6,18,41,0.95) 0%, rgba(6,18,41,0) 100%);
+  transition: background 0.4s;
+}
+.nav.scrolled {
+  background: rgba(6,18,41,0.97);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(197,165,90,0.1);
+}
+.nav-logo {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--white);
+  letter-spacing: 4px;
+}
+.nav-logo span { color: var(--gold); }
+.nav-tag {
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  color: var(--gold-dim);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+/* ===== HERO ===== */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 6rem 3rem 4rem;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -20%; right: -10%;
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(197,165,90,0.08) 0%, transparent 70%);
+  border-radius: 50%;
+  animation: float-glow 8s ease-in-out infinite;
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+}
+@keyframes float-glow {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-30px, 20px) scale(1.1); }
+}
+
+.hero-gold-line {
+  width: 4px; height: 120px;
+  background: linear-gradient(180deg, var(--gold), transparent);
+  margin-bottom: 2rem;
+  animation: grow-line 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transform-origin: top;
+}
+@keyframes grow-line {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+.hero h1 {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 8vw, 6.5rem);
+  font-weight: 700;
+  letter-spacing: 8px;
+  line-height: 1.05;
+  color: var(--white);
+  animation: fade-up 1s 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.hero h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 2.5vw, 1.8rem);
+  font-weight: 400;
+  color: var(--gold-light);
+  margin-top: 1rem;
+  animation: fade-up 1s 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.hero-sub {
+  font-size: 0.9rem;
+  color: var(--gold-dim);
+  margin-top: 1.5rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  animation: fade-up 1s 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 2.5rem;
+  padding: 0.6rem 1.4rem;
+  border: 1px solid rgba(197,165,90,0.25);
+  border-radius: 100px;
+  font-size: 0.75rem;
+  color: var(--gold-dim);
+  letter-spacing: 1px;
+  animation: fade-up 1s 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.hero-badge .dot {
+  width: 6px; height: 6px;
+  background: var(--gold);
+  border-radius: 50%;
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.7); }
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.scroll-hint {
+  position: absolute;
+  bottom: 2.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  animation: fade-up 1s 1.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.scroll-hint span {
+  font-size: 0.65rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+}
+.scroll-line {
+  width: 1px; height: 40px;
+  background: linear-gradient(180deg, var(--gold-dim), transparent);
+  animation: scroll-pulse 2s ease-in-out infinite;
+}
+@keyframes scroll-pulse {
+  0% { transform: scaleY(0); transform-origin: top; opacity: 1; }
+  50% { transform: scaleY(1); transform-origin: top; opacity: 1; }
+  50.01% { transform-origin: bottom; }
+  100% { transform: scaleY(0); transform-origin: bottom; opacity: 0; }
+}
+
+/* ===== SECTIONS ===== */
+section {
+  padding: 6rem 3rem;
+  position: relative;
+}
+.section-cream {
+  background: var(--cream);
+  color: var(--text-dark);
+}
+.section-navy {
+  background: var(--navy);
+}
+.section-deep {
+  background: var(--navy-deep);
+}
+
+.section-header {
+  margin-bottom: 4rem;
+}
+.section-tag {
+  font-size: 0.7rem;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 1rem;
+  display: block;
+}
+.section-cream .section-tag { color: var(--gold-dim); }
+.section-title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+.section-cream .section-title { color: var(--navy); }
+.section-subtitle {
+  font-size: 1.05rem;
+  color: rgba(255,255,255,0.55);
+  margin-top: 1rem;
+  max-width: 600px;
+  line-height: 1.6;
+  font-weight: 300;
+}
+.section-cream .section-subtitle { color: var(--text-mid); }
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* ===== PAIN POINTS (section 2) ===== */
+.pain-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+  margin-top: 3rem;
+}
+.pain-card {
+  background: var(--white);
+  border-radius: 16px;
+  padding: 2.5rem 2rem;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s;
+}
+.pain-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.08);
+}
+.pain-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+}
+.pain-card:nth-child(1)::before { background: linear-gradient(90deg, var(--amber), #F0C040); }
+.pain-card:nth-child(2)::before { background: linear-gradient(90deg, var(--red), var(--red-light)); }
+.pain-card:nth-child(3)::before { background: linear-gradient(90deg, var(--navy), var(--navy-light)); }
+
+.pain-icon {
+  width: 56px; height: 56px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+.pain-card:nth-child(1) .pain-icon { background: rgba(212,160,23,0.1); color: var(--amber); }
+.pain-card:nth-child(2) .pain-icon { background: rgba(192,57,43,0.1); color: var(--red); }
+.pain-card:nth-child(3) .pain-icon { background: rgba(11,29,58,0.08); color: var(--navy); }
+
+.pain-card h3 {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 0.8rem;
+}
+.pain-card p {
+  font-size: 0.95rem;
+  color: var(--text-mid);
+  line-height: 1.6;
+}
+
+/* ===== QUOTE BLOCK ===== */
+.quote-block {
+  background: var(--white);
+  border-radius: 16px;
+  padding: 2.5rem 3rem;
+  border-left: 4px solid var(--gold);
+  box-shadow: 0 4px 30px rgba(0,0,0,0.04);
+}
+.quote-block p {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-style: italic;
+  color: var(--navy);
+  line-height: 1.5;
+}
+
+/* ===== ARCHITECTURE DIAGRAM (section 3) ===== */
+.arch-diagram {
+  position: relative;
+  width: 100%;
+  max-width: 900px;
+  margin: 3rem auto 0;
+  aspect-ratio: 900 / 680;
+}
+.arch-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Animated dashes flowing along paths */
+@keyframes dash-flow {
+  to { stroke-dashoffset: -20; }
+}
+@keyframes dash-flow-reverse {
+  to { stroke-dashoffset: 20; }
+}
+.flow-line {
+  stroke-dasharray: 6 4;
+  animation: dash-flow 1s linear infinite;
+}
+.flow-line-reverse {
+  stroke-dasharray: 6 4;
+  animation: dash-flow-reverse 1s linear infinite;
+}
+
+/* Pulsing ring around core */
+@keyframes ring-pulse {
+  0% { r: 88; opacity: 0.35; }
+  100% { r: 110; opacity: 0; }
+}
+
+/* Data Bridge ring rotation */
+@keyframes orbit-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.orbit-dot {
+  animation: orbit-spin 12s linear infinite;
+  transform-origin: 450px 330px;
+}
+.orbit-dot-2 {
+  animation: orbit-spin 12s linear infinite reverse;
+  transform-origin: 450px 330px;
+}
+
+/* Module cards floating on top of SVG */
+.arch-nodes {
+  position: absolute;
+  inset: 0;
+}
+.arch-node {
+  position: absolute;
+  background: var(--navy-mid);
+  border: 1px solid rgba(197,165,90,0.25);
+  border-radius: 14px;
+  padding: 1rem 1.2rem;
+  text-align: center;
+  min-width: 140px;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: default;
+  transform: translate(-50%, -50%);
+}
+.arch-node:hover {
+  border-color: var(--gold);
+  background: var(--navy-light);
+  transform: translate(-50%, -50%) translateY(-5px) scale(1.04);
+  box-shadow: 0 12px 40px rgba(197,165,90,0.15);
+  z-index: 10;
+}
+.arch-node-icon {
+  font-size: 1.5rem;
+  margin-bottom: 0.4rem;
+}
+.arch-node h4 {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--white);
+  line-height: 1.2;
+}
+.arch-node .arch-node-sub {
+  font-size: 0.65rem;
+  color: var(--gold-dim);
+  margin-top: 0.2rem;
+  letter-spacing: 0.5px;
+}
+
+/* Core node special styling */
+.arch-node-core {
+  background: linear-gradient(135deg, var(--navy-mid), var(--navy-light));
+  border: 2px solid var(--gold);
+  box-shadow: 0 0 50px rgba(197,165,90,0.15);
+  min-width: 160px;
+  padding: 1.3rem 1.5rem;
+}
+.arch-node-core h4 {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+/* Bridge label */
+.arch-bridge-label {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--navy);
+  border: 1px solid rgba(197,165,90,0.3);
+  border-radius: 100px;
+  padding: 0.35rem 1.2rem;
+  font-size: 0.7rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+/* Cross-links legend */
+.arch-legend {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  margin-top: 1.5rem;
+  flex-wrap: wrap;
+}
+.arch-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--gold-dim);
+}
+.arch-legend-line {
+  width: 28px;
+  height: 2px;
+  border-radius: 1px;
+}
+.arch-legend-line.gold { background: var(--gold); }
+.arch-legend-line.dim { background: var(--gold-dim); opacity: 0.5; }
+.arch-legend-line.dashed { border-top: 2px dashed rgba(197,165,90,0.35); background: none; }
+
+@media (max-width: 900px) {
+  .arch-diagram { aspect-ratio: 900 / 800; }
+  .arch-node { min-width: 110px; padding: 0.7rem 0.8rem; }
+  .arch-node h4 { font-size: 0.85rem; }
+  .arch-node-icon { font-size: 1.2rem; }
+  .arch-node-core { min-width: 130px; }
+  .arch-bridge-label { font-size: 0.6rem; padding: 0.25rem 0.8rem; }
+}
+
+/* ===== METRICS TABLE (section 4) ===== */
+.metrics-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 3rem;
+}
+.metric-row {
+  display: grid;
+  grid-template-columns: 200px 1fr 140px 140px;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.5rem 2rem;
+  background: var(--white);
+  border-radius: 14px;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+.metric-row:hover {
+  transform: translateX(6px);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+}
+.metric-domain {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--navy);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.metric-domain-icon {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  background: var(--gold-glow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+.metric-desc {
+  font-size: 0.9rem;
+  color: var(--text-mid);
+}
+.metric-before, .metric-after {
+  text-align: center;
+  font-weight: 600;
+  font-size: 1rem;
+  border-radius: 10px;
+  padding: 0.5rem;
+}
+.metric-before {
+  color: var(--red);
+  background: rgba(192,57,43,0.06);
+}
+.metric-after {
+  color: var(--green);
+  background: rgba(46,125,91,0.08);
+}
+
+/* ===== COUNTER ANIMATION ===== */
+.big-stat {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 6vw, 5rem);
+  font-weight: 700;
+  color: var(--gold);
+  line-height: 1;
+}
+.stat-label {
+  font-size: 0.85rem;
+  color: var(--gold-dim);
+  letter-spacing: 1px;
+  margin-top: 0.3rem;
+}
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2rem;
+  margin-top: 3rem;
+  text-align: center;
+}
+.stat-item {
+  padding: 2rem 1rem;
+  border-radius: 16px;
+  background: var(--navy-mid);
+  border: 1px solid rgba(197,165,90,0.12);
+}
+
+/* ===== ROADMAP (section 5) ===== */
+.roadmap {
+  position: relative;
+  margin-top: 3rem;
+}
+.roadmap-line {
+  position: absolute;
+  left: 28px;
+  top: 0; bottom: 0;
+  width: 3px;
+  background: linear-gradient(180deg, var(--gold), var(--gold-dim), transparent);
+}
+.roadmap-phase {
+  display: flex;
+  gap: 2.5rem;
+  margin-bottom: 3rem;
+  position: relative;
+}
+.roadmap-node {
+  width: 58px; height: 58px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 2;
+}
+.roadmap-phase:nth-child(1) .roadmap-node { background: var(--gold); color: var(--navy-deep); }
+.roadmap-phase:nth-child(2) .roadmap-node { background: var(--gold-light); color: var(--navy-deep); }
+.roadmap-phase:nth-child(3) .roadmap-node { background: var(--gold-dim); color: var(--white); }
+.roadmap-phase:nth-child(4) .roadmap-node { background: var(--navy-mid); color: var(--gold); border: 2px solid var(--gold-dim); }
+
+.roadmap-content {
+  flex: 1;
+  background: var(--navy-mid);
+  border: 1px solid rgba(197,165,90,0.15);
+  border-radius: 16px;
+  padding: 2rem;
+  transition: all 0.4s;
+}
+.roadmap-content:hover {
+  border-color: var(--gold);
+  box-shadow: 0 10px 40px rgba(197,165,90,0.08);
+}
+.roadmap-title {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--white);
+}
+.roadmap-time {
+  font-size: 0.8rem;
+  color: var(--gold);
+  letter-spacing: 1px;
+  margin-top: 0.3rem;
+}
+.roadmap-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+.roadmap-tag {
+  background: rgba(197,165,90,0.1);
+  color: var(--gold-light);
+  font-size: 0.8rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: 100px;
+  border: 1px solid rgba(197,165,90,0.15);
+}
+
+/* ===== COCKPIT (section 6) ===== */
+.cockpit-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+  margin-top: 3rem;
+}
+.cockpit-card {
+  border-radius: 20px;
+  padding: 2.5rem 2rem;
+  text-align: center;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  overflow: hidden;
+}
+.cockpit-card:hover { transform: translateY(-8px); }
+
+.cockpit-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  border: 1px solid rgba(255,255,255,0.1);
+  pointer-events: none;
+}
+
+.cockpit-green { background: linear-gradient(135deg, #1a4a35, #2E7D5B); }
+.cockpit-amber { background: linear-gradient(135deg, #5a4010, var(--amber)); }
+.cockpit-red { background: linear-gradient(135deg, #5a1510, var(--red)); }
+
+.cockpit-dot {
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  margin: 0 auto 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+}
+.cockpit-green .cockpit-dot { background: rgba(255,255,255,0.15); box-shadow: 0 0 30px rgba(46,125,91,0.5); }
+.cockpit-amber .cockpit-dot { background: rgba(255,255,255,0.15); box-shadow: 0 0 30px rgba(212,160,23,0.5); }
+.cockpit-red .cockpit-dot { background: rgba(255,255,255,0.15); box-shadow: 0 0 30px rgba(192,57,43,0.5); animation: red-pulse 2s ease-in-out infinite; }
+
+@keyframes red-pulse {
+  0%, 100% { box-shadow: 0 0 30px rgba(192,57,43,0.5); }
+  50% { box-shadow: 0 0 50px rgba(231,76,60,0.7); }
+}
+
+.cockpit-card h3 {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+.cockpit-card p {
+  font-size: 0.9rem;
+  line-height: 1.6;
+  opacity: 0.85;
+}
+
+/* ===== PRINCIPLES (section 7) ===== */
+.principles-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  margin-top: 3rem;
+}
+.principle-card {
+  background: var(--navy-mid);
+  border: 1px solid rgba(197,165,90,0.1);
+  border-radius: 16px;
+  padding: 2rem;
+  transition: all 0.4s;
+}
+.principle-card:hover {
+  border-color: var(--gold);
+  transform: translateY(-4px);
+}
+.principle-icon {
+  font-size: 1.5rem;
+  margin-bottom: 1rem;
+}
+.principle-card h4 {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--white);
+  margin-bottom: 0.5rem;
+}
+.principle-card p {
+  font-size: 0.85rem;
+  color: rgba(255,255,255,0.5);
+  line-height: 1.5;
+}
+
+/* ===== NEEDS (section 8) ===== */
+.needs-list {
+  margin-top: 3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.need-item {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  background: var(--white);
+  border-radius: 14px;
+  padding: 1.5rem 2rem;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+.need-item:hover {
+  transform: translateX(8px);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+}
+.need-num {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--gold);
+  width: 50px;
+  text-align: center;
+  flex-shrink: 0;
+}
+.need-divider {
+  width: 3px; height: 40px;
+  background: var(--gold);
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+.need-text h4 {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+.need-text p {
+  font-size: 0.85rem;
+  color: var(--text-mid);
+  margin-top: 0.2rem;
+}
+
+/* ===== SURVEY (section 9) ===== */
+.survey-grid {
+  margin-top: 3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+.survey-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.2rem 1.5rem;
+  background: var(--navy-mid);
+  border-radius: 12px;
+  border: 1px solid rgba(197,165,90,0.08);
+  transition: border-color 0.3s;
+}
+.survey-row:hover { border-color: rgba(197,165,90,0.25); }
+
+.survey-num {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--gold);
+  width: 30px;
+  flex-shrink: 0;
+}
+.survey-question {
+  flex: 1;
+  font-size: 0.9rem;
+  color: rgba(255,255,255,0.75);
+  line-height: 1.4;
+}
+.survey-scale {
+  display: flex;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+.survey-btn {
+  width: 36px; height: 36px;
+  border-radius: 8px;
+  border: 1px solid rgba(197,165,90,0.25);
+  background: transparent;
+  color: var(--gold-dim);
+  font-size: 0.8rem;
+  font-family: var(--font-body);
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.survey-btn:hover {
+  background: rgba(197,165,90,0.15);
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.survey-btn.active {
+  background: var(--gold);
+  color: var(--navy-deep);
+  border-color: var(--gold);
+  font-weight: 700;
+}
+
+.survey-comment {
+  margin-top: 1.5rem;
+  width: 100%;
+  min-height: 100px;
+  background: var(--navy-mid);
+  border: 1px solid rgba(197,165,90,0.15);
+  border-radius: 12px;
+  padding: 1rem 1.2rem;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  color: var(--white);
+  resize: vertical;
+}
+.survey-comment::placeholder { color: var(--gold-dim); }
+.survey-comment:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 20px rgba(197,165,90,0.1);
+}
+
+/* ===== FOOTER ===== */
+.footer {
+  padding: 6rem 3rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.footer::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+}
+.footer h2 {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  font-weight: 700;
+  letter-spacing: 6px;
+  margin-bottom: 1rem;
+}
+.footer p {
+  font-size: 1.1rem;
+  color: var(--gold-light);
+  margin-bottom: 0.5rem;
+}
+.footer .tagline {
+  font-family: var(--font-display);
+  font-style: italic;
+  color: var(--gold-dim);
+  font-size: 1rem;
+}
+.footer-cta {
+  margin-top: 2.5rem;
+  font-size: 0.8rem;
+  letter-spacing: 2px;
+  color: var(--gold-dim);
+  text-transform: uppercase;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 900px) {
+  section { padding: 4rem 1.5rem; }
+  .pain-grid, .cockpit-grid, .principles-grid { grid-template-columns: 1fr; }
+  .metrics-grid .metric-row {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+    text-align: center;
+  }
+  .metric-domain { justify-content: center; }
+  .stats-row { grid-template-columns: repeat(2, 1fr); }
+  /* arch responsive handled in arch-diagram media query */
+  .nav { padding: 1rem 1.5rem; }
+  .hero { padding: 5rem 1.5rem 3rem; }
+}
+
+/* ===== ANIMATED DIVIDER ===== */
+.divider-animated {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  margin: 0;
+  opacity: 0.3;
+}
+
+/* Progress bar at bottom */
+.progress-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--gold), var(--gold-light));
+  z-index: 1000;
+  transition: width 0.1s;
+  box-shadow: 0 0 10px rgba(197,165,90,0.5);
+}
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- NAV -->
+<nav class="nav" id="nav">
+  <div>
+    <div class="nav-logo">НЕО<span>БАНК</span></div>
+    <div class="nav-tag">Конфиденциально · Февраль 2026</div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-gold-line"></div>
+    <h1>НЕОБАНК</h1>
+    <h2>Платформа автоматизации</h2>
+    <p class="hero-sub">Видение · План · Архитектура</p>
+    <div class="hero-badge">
+      <span class="dot"></span>
+      Для руководства
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <span>Листайте</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- SECTION 2: ЗАЧЕМ -->
+<section class="section-cream" id="why">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-tag">Проблема</span>
+      <h2 class="section-title">Зачем это нужно</h2>
+    </div>
+    
+    <div class="quote-block reveal" style="margin-bottom: 3rem;">
+      <p>15 человек должны работать как 200.<br>ЦФТ — ядро учёта. Всё остальное — наше поле для автоматизации.</p>
+    </div>
+
+    <div class="pain-grid stagger">
+      <div class="pain-card reveal" style="--i: 0">
+        <div class="pain-icon">⏱</div>
+        <h3>Время</h3>
+        <p>Ручные процессы съедают часы — проверки контрагентов, расчёт позиции, подготовка отчётов. Время, которое можно вернуть.</p>
+      </div>
+      <div class="pain-card reveal" style="--i: 1">
+        <div class="pain-icon">⚠️</div>
+        <h3>Риск</h3>
+        <p>Человеческий фактор в комплаенсе и регуляторике. Пропущенная проверка по 115-ФЗ — это не ошибка, это угроза лицензии.</p>
+      </div>
+      <div class="pain-card reveal" style="--i: 2">
+        <div class="pain-icon">🔍</div>
+        <h3>Видимость</h3>
+        <p>Нет единой картины банка в реальном времени. Чтобы узнать состояние — нужно позвонить и спросить.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 3: АРХИТЕКТУРА -->
+<section class="section-navy" id="arch">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-tag">Архитектура</span>
+      <h2 class="section-title">Обвязка вокруг ЦФТ</h2>
+      <p class="section-subtitle">ЦФТ остаётся ядром учёта и регуляторики. Мы строим вокруг — быстро, гибко, без рисков для лицензии.</p>
+    </div>
+
+    <div class="arch-diagram reveal-scale">
+      <!-- SVG connections layer -->
+      <svg class="arch-svg" viewBox="0 0 900 680" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Data Bridge ring (ellipse around core) -->
+        <ellipse cx="450" cy="330" rx="155" ry="155" stroke="url(#bridgeGrad)" stroke-width="2" stroke-dasharray="8 4" opacity="0.4"/>
+        <ellipse cx="450" cy="330" rx="155" ry="155" stroke="url(#bridgeGrad)" stroke-width="2" opacity="0.1"/>
+
+        <!-- Pulsing rings -->
+        <circle cx="450" cy="330" r="88" fill="none" stroke="#C5A55A" stroke-width="1.5" opacity="0">
+          <animate attributeName="r" values="88;115;88" dur="3s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0.3;0;0.3" dur="3s" repeatCount="indefinite"/>
+        </circle>
+        <circle cx="450" cy="330" r="88" fill="none" stroke="#C5A55A" stroke-width="1" opacity="0">
+          <animate attributeName="r" values="88;130;88" dur="4s" begin="1s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0.15;0;0.15" dur="4s" begin="1s" repeatCount="indefinite"/>
+        </circle>
+
+        <!-- Orbiting data dots on bridge ring -->
+        <g class="orbit-dot">
+          <circle cx="450" cy="175" r="4" fill="#C5A55A" opacity="0.8"/>
+          <circle cx="450" cy="175" r="7" fill="#C5A55A" opacity="0.2"/>
+        </g>
+        <g class="orbit-dot-2">
+          <circle cx="450" cy="485" r="3.5" fill="#D4BC7C" opacity="0.6"/>
+          <circle cx="450" cy="485" r="6" fill="#D4BC7C" opacity="0.15"/>
+        </g>
+
+        <!-- CONNECTION LINES: Core → Modules (gold, animated flow) -->
+        <!-- Top: Core → Казначейство (top-left) -->
+        <path d="M 395 270 Q 300 200 200 110" stroke="url(#lineGrad)" stroke-width="1.8" class="flow-line"/>
+        <!-- Top-right: Core → Кредитный завод -->
+        <path d="M 505 270 Q 600 200 700 110" stroke="url(#lineGrad)" stroke-width="1.8" class="flow-line"/>
+        <!-- Left: Core → Комплаенс -->
+        <path d="M 365 340 Q 250 350 120 370" stroke="url(#lineGrad)" stroke-width="1.8" class="flow-line-reverse"/>
+        <!-- Right: Core → Кабинет банкира -->
+        <path d="M 535 340 Q 650 350 780 370" stroke="url(#lineGrad)" stroke-width="1.8" class="flow-line-reverse"/>
+        <!-- Bottom: Core → Регуляторика -->
+        <path d="M 450 410 Q 450 500 450 580" stroke="url(#lineGrad)" stroke-width="1.8" class="flow-line"/>
+
+        <!-- CROSS-LINKS between modules (dimmer, dashed) -->
+        <!-- Казначейство ↔ Кредитный завод -->
+        <path d="M 260 110 Q 450 60 640 110" stroke="#8A7A4A" stroke-width="1" stroke-dasharray="4 4" opacity="0.3"/>
+        <!-- Комплаенс ↔ Кредитный завод -->
+        <path d="M 120 340 Q 200 180 640 110" stroke="#8A7A4A" stroke-width="1" stroke-dasharray="4 4" opacity="0.2"/>
+        <!-- Комплаенс ↔ Регуляторика -->
+        <path d="M 120 400 Q 200 540 390 580" stroke="#8A7A4A" stroke-width="1" stroke-dasharray="4 4" opacity="0.25"/>
+        <!-- Кабинет банкира ↔ all (faint radial) -->
+        <path d="M 780 340 Q 700 500 510 580" stroke="#8A7A4A" stroke-width="1" stroke-dasharray="4 4" opacity="0.2"/>
+        <!-- Казначейство ↔ Регуляторика -->
+        <path d="M 200 140 Q 250 400 390 580" stroke="#8A7A4A" stroke-width="1" stroke-dasharray="4 4" opacity="0.2"/>
+
+        <!-- Small animated dots traveling along main paths -->
+        <circle r="3" fill="#C5A55A" opacity="0.9">
+          <animateMotion dur="3s" repeatCount="indefinite" path="M 395 270 Q 300 200 200 110"/>
+        </circle>
+        <circle r="3" fill="#C5A55A" opacity="0.9">
+          <animateMotion dur="3.5s" repeatCount="indefinite" path="M 505 270 Q 600 200 700 110"/>
+        </circle>
+        <circle r="2.5" fill="#D4BC7C" opacity="0.7">
+          <animateMotion dur="4s" repeatCount="indefinite" path="M 365 340 Q 250 350 120 370"/>
+        </circle>
+        <circle r="2.5" fill="#D4BC7C" opacity="0.7">
+          <animateMotion dur="3.2s" repeatCount="indefinite" path="M 535 340 Q 650 350 780 370"/>
+        </circle>
+        <circle r="3" fill="#C5A55A" opacity="0.8">
+          <animateMotion dur="3.8s" repeatCount="indefinite" path="M 450 410 Q 450 500 450 580"/>
+        </circle>
+
+        <!-- Gradient definitions -->
+        <defs>
+          <linearGradient id="bridgeGrad" x1="295" y1="330" x2="605" y2="330">
+            <stop offset="0%" stop-color="#C5A55A" stop-opacity="0.6"/>
+            <stop offset="50%" stop-color="#D4BC7C" stop-opacity="0.9"/>
+            <stop offset="100%" stop-color="#C5A55A" stop-opacity="0.6"/>
+          </linearGradient>
+          <linearGradient id="lineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#C5A55A" stop-opacity="0.7"/>
+            <stop offset="100%" stop-color="#C5A55A" stop-opacity="0.2"/>
+          </linearGradient>
+        </defs>
+      </svg>
+
+      <!-- Node cards positioned on top -->
+      <div class="arch-nodes">
+        <!-- Core: ЦФТ -->
+        <div class="arch-node arch-node-core" style="left:50%; top:48.5%;">
+          <div class="arch-node-icon">🏛</div>
+          <h4>ЦФТ-Банк</h4>
+          <div class="arch-node-sub">УЧЁТ · РЕГУЛЯТОРИКА · ORACLE</div>
+        </div>
+
+        <!-- Data Bridge label -->
+        <div class="arch-bridge-label" style="top:26.5%;">
+          ↻ Data Bridge · REST API · PostgreSQL
+        </div>
+
+        <!-- Казначейство: top-left -->
+        <div class="arch-node" style="left:22%; top:14%;">
+          <div class="arch-node-icon">💰</div>
+          <h4>Казначейство</h4>
+          <div class="arch-node-sub">Ликвидность · МБК</div>
+        </div>
+
+        <!-- Кредитный завод: top-right -->
+        <div class="arch-node" style="left:78%; top:14%;">
+          <div class="arch-node-icon">📊</div>
+          <h4>Кредитный завод</h4>
+          <div class="arch-node-sub">Заявка → Решение</div>
+        </div>
+
+        <!-- Комплаенс: left -->
+        <div class="arch-node" style="left:12.5%; top:55%;">
+          <div class="arch-node-icon">🛡</div>
+          <h4>Комплаенс<br>& AML</h4>
+          <div class="arch-node-sub">115-ФЗ · KYC · Санкции</div>
+        </div>
+
+        <!-- Кабинет банкира: right -->
+        <div class="arch-node" style="left:87.5%; top:55%;">
+          <div class="arch-node-icon">📱</div>
+          <h4>Кабинет<br>банкира</h4>
+          <div class="arch-node-sub">Пульт управления</div>
+        </div>
+
+        <!-- Регуляторика: bottom -->
+        <div class="arch-node" style="left:50%; top:87%;">
+          <div class="arch-node-icon">📋</div>
+          <h4>Регуляторика</h4>
+          <div class="arch-node-sub">Отчётность ЦБ · Нормативы</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="arch-legend reveal">
+      <div class="arch-legend-item">
+        <div class="arch-legend-line gold"></div>
+        Data Bridge — потоки данных
+      </div>
+      <div class="arch-legend-item">
+        <div class="arch-legend-line dashed"></div>
+        Межмодульные зависимости
+      </div>
+      <div class="arch-legend-item">
+        <div class="arch-legend-line dim"></div>
+        ↻ Кольцо интеграции
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 4: МЕТРИКИ ДО/ПОСЛЕ -->
+<section class="section-cream" id="metrics">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-tag">Результат</span>
+      <h2 class="section-title">Что изменится: цифры</h2>
+      <p class="section-subtitle">Оценки на основе типовых процессов корпоративного банка. Точные цифры — после аудита.</p>
+    </div>
+
+    <div class="metrics-grid stagger">
+      <div class="metric-row reveal" style="--i: 0">
+        <div class="metric-domain"><div class="metric-domain-icon">💰</div> Казначейство</div>
+        <div class="metric-desc">Расчёт позиции ликвидности</div>
+        <div class="metric-before">30–60 мин</div>
+        <div class="metric-after">Real-time</div>
+      </div>
+      <div class="metric-row reveal" style="--i: 1">
+        <div class="metric-domain"><div class="metric-domain-icon">📊</div> Кредитование</div>
+        <div class="metric-desc">От заявки до решения</div>
+        <div class="metric-before">3–5 дней</div>
+        <div class="metric-after">1 день</div>
+      </div>
+      <div class="metric-row reveal" style="--i: 2">
+        <div class="metric-domain"><div class="metric-domain-icon">🛡</div> Комплаенс</div>
+        <div class="metric-desc">Проверка контрагента по 115-ФЗ</div>
+        <div class="metric-before">1–2 часа</div>
+        <div class="metric-after">5 минут</div>
+      </div>
+      <div class="metric-row reveal" style="--i: 3">
+        <div class="metric-domain"><div class="metric-domain-icon">📋</div> Регуляторика</div>
+        <div class="metric-desc">Подготовка отчёта ЦБ</div>
+        <div class="metric-before">2–3 дня</div>
+        <div class="metric-after">2–4 часа</div>
+      </div>
+      <div class="metric-row reveal" style="--i: 4">
+        <div class="metric-domain"><div class="metric-domain-icon">👔</div> Руководство</div>
+        <div class="metric-desc">Картина по банку</div>
+        <div class="metric-before">Позвонить</div>
+        <div class="metric-after">10 секунд</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 5: КЛЮЧЕВЫЕ ЦИФРЫ -->
+<section class="section-deep" id="stats">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-tag">Экономика</span>
+      <h2 class="section-title">Простая арифметика</h2>
+    </div>
+
+    <div class="stats-row stagger">
+      <div class="stat-item reveal" style="--i: 0">
+        <div class="big-stat" data-target="40">0</div>
+        <div class="stat-label">минут на одну проверку<br>контрагента вручную</div>
+      </div>
+      <div class="stat-item reveal" style="--i: 1">
+        <div class="big-stat" data-target="15">0</div>
+        <div class="stat-label">проверок в день</div>
+      </div>
+      <div class="stat-item reveal" style="--i: 2">
+        <div class="big-stat" data-target="30">0</div>
+        <div class="stat-label">секунд — автопроверка<br>через API</div>
+      </div>
+      <div class="stat-item reveal" style="--i: 3">
+        <div class="big-stat" data-target="2">0</div>
+        <div class="stat-label">месяца до окупаемости</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 6: ДОРОЖНАЯ КАРТА -->
+<section class="section-navy" id="roadmap">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-tag">План</span>
+      <h2 class="section-title">Дорожная карта</h2>
+      <p class="section-subtitle">Каждые 2 недели — рабочий результат. Не презентация — работающий модуль.</p>
+    </div>
+
+    <div class="roadmap">
+      <div class="roadmap-line"></div>
+
+      <div class="roadmap-phase reveal-left" style="--i: 0">
+        <div class="roadmap-node">01</div>
+        <div class="roadmap-content">
+          <div class="roadmap-title">Фундамент</div>
+          <div class="roadmap-time">Месяц 1–2</div>
+          <div class="roadmap-items">
+            <span class="roadmap-tag">Data Bridge</span>
+            <span class="roadmap-tag">Интеграция ЦФТ API</span>
+            <span class="roadmap-tag">PostgreSQL</span>
+            <span class="roadmap-tag">Auth & Security</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="roadmap-phase reveal-left" style="--i: 1">
+        <div class="roadmap-node">02</div>
+        <div class="roadmap-content">
+          <div class="roadmap-title">Quick Wins</div>
+          <div class="roadmap-time">Месяц 2–3</div>
+          <div class="roadmap-items">
+            <span class="roadmap-tag">Кабинет банкира v1</span>
+            <span class="roadmap-tag">Казначейство</span>
+            <span class="roadmap-tag">KYC-автопроверка</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="roadmap-phase reveal-left" style="--i: 2">
+        <div class="roadmap-node">03</div>
+        <div class="roadmap-content">
+          <div class="roadmap-title">Ядро</div>
+          <div class="roadmap-time">Месяц 3–5</div>
+          <div class="roadmap-items">
+            <span class="roadmap-tag">Кредитный конвейер</span>
+            <span class="roadmap-tag">Комплаенс-мониторинг</span>
+            <span class="roadmap-tag">Регуляторные отчёты</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="roadmap-phase reveal-left" style="--i: 3">
+        <div class="roadmap-node">04</div>
+        <div class="roadmap-content">
+          <div class="roadmap-title">AI-слой</div>
+          <div class="roadmap-time">Месяц 5–6</div>
+          <div class="roadmap-items">
+            <span class="roadmap-tag">ML-скоринг юрлиц</span>
+            <span class="roadmap-tag">Прогноз ликвидности</span>
+            <span class="roadmap-tag">Антифрод</span>
+            <span class="roadmap-tag">NLP для документов</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 7: КАБИНЕТ БАНКИРА -->
+<section class="section-cream" id="cockpit">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-tag">Продукт</span>
+      <h2 class="section-title">Кабинет банкира: пульт управления</h2>
+      <p class="section-subtitle">Не дашборд с 40 графиками. Три состояния — и вся картина. Открыл телефон — увидел банк.</p>
+    </div>
+
+    <div class="cockpit-grid stagger">
+      <div class="cockpit-card cockpit-green reveal-scale" style="--i: 0">
+        <div class="cockpit-dot">✓</div>
+        <h3>Всё в порядке</h3>
+        <p>Ликвидность в норме<br>Нормативы соблюдены<br>Портфель стабилен</p>
+      </div>
+      <div class="cockpit-card cockpit-amber reveal-scale" style="--i: 1">
+        <div class="cockpit-dot">!</div>
+        <h3>Есть вопросы</h3>
+        <p>Список тем, требующих внимания<br>+ одно нажатие для деталей</p>
+      </div>
+      <div class="cockpit-card cockpit-red reveal-scale" style="--i: 2">
+        <div class="cockpit-dot">✕</div>
+        <h3>Проблема</h3>
+        <p>Что случилось<br>Почему<br>Варианты действий</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 8: ПРИНЦИПЫ -->
+<section class="section-navy" id="principles">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-tag">Гарантии</span>
+      <h2 class="section-title">Безопасность и принципы</h2>
+    </div>
+
+    <div class="principles-grid stagger">
+      <div class="principle-card reveal" style="--i: 0">
+        <div class="principle-icon">🔒</div>
+        <h4>On-premise</h4>
+        <p>Все данные — внутри контура банка. Никакого облака.</p>
+      </div>
+      <div class="principle-card reveal" style="--i: 1">
+        <div class="principle-icon">🏛</div>
+        <h4>ЦФТ неприкосновенно</h4>
+        <p>Ядро учёта не трогаем. Строим обвязку через API.</p>
+      </div>
+      <div class="principle-card reveal" style="--i: 2">
+        <div class="principle-icon">📝</div>
+        <h4>Audit trail</h4>
+        <p>Каждое действие залогировано. Полная прозрачность для регулятора.</p>
+      </div>
+      <div class="principle-card reveal" style="--i: 3">
+        <div class="principle-icon">🧱</div>
+        <h4>Поэтапно</h4>
+        <p>Один модуль за раз. Каждый — протестирован и сдан.</p>
+      </div>
+      <div class="principle-card reveal" style="--i: 4">
+        <div class="principle-icon">📈</div>
+        <h4>ROI на каждом шаге</h4>
+        <p>Каждый модуль — с расчётом окупаемости. Не «давай попробуем».</p>
+      </div>
+      <div class="principle-card reveal" style="--i: 5">
+        <div class="principle-icon">🏦</div>
+        <h4>Собственность банка</h4>
+        <p>Все агенты и системы принадлежат банку. Полный контроль.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 9: ЧТО НУЖНО -->
+<section class="section-cream" id="needs">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-tag">Старт</span>
+      <h2 class="section-title">Что нужно для запуска</h2>
+      <p class="section-subtitle">Пять вещей от банка — и мы начинаем первую фазу.</p>
+    </div>
+
+    <div class="needs-list stagger">
+      <div class="need-item reveal" style="--i: 0">
+        <div class="need-num">1</div>
+        <div class="need-divider"></div>
+        <div class="need-text">
+          <h4>Тестовая среда ЦФТ</h4>
+          <p>Доступ к REST API ЦФТ (Поставщик / Потребитель) в тестовом контуре</p>
+        </div>
+      </div>
+      <div class="need-item reveal" style="--i: 1">
+        <div class="need-num">2</div>
+        <div class="need-divider"></div>
+        <div class="need-text">
+          <h4>Версия ЦФТ-Банка</h4>
+          <p>Какая платформа, есть ли Веб-шлюз, Навигатор</p>
+        </div>
+      </div>
+      <div class="need-item reveal" style="--i: 2">
+        <div class="need-num">3</div>
+        <div class="need-divider"></div>
+        <div class="need-text">
+          <h4>IT-ландшафт</h4>
+          <p>Серверная инфраструктура, ОС, сеть, бэкапы</p>
+        </div>
+      </div>
+      <div class="need-item reveal" style="--i: 3">
+        <div class="need-num">4</div>
+        <div class="need-divider"></div>
+        <div class="need-text">
+          <h4>Болевые точки</h4>
+          <p>Какие процессы сейчас самые болезненные — см. опросник ниже</p>
+        </div>
+      </div>
+      <div class="need-item reveal" style="--i: 4">
+        <div class="need-num">5</div>
+        <div class="need-divider"></div>
+        <div class="need-text">
+          <h4>Команда и бюджет</h4>
+          <p>Ресурс на 1 senior-разработчика + ЦФТ-интегратора</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 10: ОПРОСНИК -->
+<section class="section-deep" id="survey">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-tag">Опросник</span>
+      <h2 class="section-title">Что болит сильнее всего?</h2>
+      <p class="section-subtitle">Оцените от 1 (терпимо) до 5 (критично). Это определит приоритеты автоматизации.</p>
+    </div>
+
+    <div class="survey-grid stagger">
+      <div class="survey-row reveal" style="--i: 0">
+        <div class="survey-num">1.</div>
+        <div class="survey-question">Сколько времени уходит на расчёт позиции ликвидности?</div>
+        <div class="survey-scale" data-q="1">
+          <button class="survey-btn" data-v="1">1</button>
+          <button class="survey-btn" data-v="2">2</button>
+          <button class="survey-btn" data-v="3">3</button>
+          <button class="survey-btn" data-v="4">4</button>
+          <button class="survey-btn" data-v="5">5</button>
+        </div>
+      </div>
+      <div class="survey-row reveal" style="--i: 1">
+        <div class="survey-num">2.</div>
+        <div class="survey-question">Как часто нормативы считаются вручную / в Excel?</div>
+        <div class="survey-scale" data-q="2">
+          <button class="survey-btn" data-v="1">1</button>
+          <button class="survey-btn" data-v="2">2</button>
+          <button class="survey-btn" data-v="3">3</button>
+          <button class="survey-btn" data-v="4">4</button>
+          <button class="survey-btn" data-v="5">5</button>
+        </div>
+      </div>
+      <div class="survey-row reveal" style="--i: 2">
+        <div class="survey-num">3.</div>
+        <div class="survey-question">Сколько людей заняты проверками по 115-ФЗ?</div>
+        <div class="survey-scale" data-q="3">
+          <button class="survey-btn" data-v="1">1</button>
+          <button class="survey-btn" data-v="2">2</button>
+          <button class="survey-btn" data-v="3">3</button>
+          <button class="survey-btn" data-v="4">4</button>
+          <button class="survey-btn" data-v="5">5</button>
+        </div>
+      </div>
+      <div class="survey-row reveal" style="--i: 3">
+        <div class="survey-num">4.</div>
+        <div class="survey-question">Как быстро вы видите картину по кредитному портфелю?</div>
+        <div class="survey-scale" data-q="4">
+          <button class="survey-btn" data-v="1">1</button>
+          <button class="survey-btn" data-v="2">2</button>
+          <button class="survey-btn" data-v="3">3</button>
+          <button class="survey-btn" data-v="4">4</button>
+          <button class="survey-btn" data-v="5">5</button>
+        </div>
+      </div>
+      <div class="survey-row reveal" style="--i: 4">
+        <div class="survey-num">5.</div>
+        <div class="survey-question">Сколько времени занимает подготовка отчётности в ЦБ?</div>
+        <div class="survey-scale" data-q="5">
+          <button class="survey-btn" data-v="1">1</button>
+          <button class="survey-btn" data-v="2">2</button>
+          <button class="survey-btn" data-v="3">3</button>
+          <button class="survey-btn" data-v="4">4</button>
+          <button class="survey-btn" data-v="5">5</button>
+        </div>
+      </div>
+      <div class="survey-row reveal" style="--i: 5">
+        <div class="survey-num">6.</div>
+        <div class="survey-question">Есть ли единый дашборд состояния банка?</div>
+        <div class="survey-scale" data-q="6">
+          <button class="survey-btn" data-v="1">1</button>
+          <button class="survey-btn" data-v="2">2</button>
+          <button class="survey-btn" data-v="3">3</button>
+          <button class="survey-btn" data-v="4">4</button>
+          <button class="survey-btn" data-v="5">5</button>
+        </div>
+      </div>
+      <div class="survey-row reveal" style="--i: 6">
+        <div class="survey-num">7.</div>
+        <div class="survey-question">Как часто приходится «звонить и спрашивать» вместо того, чтобы посмотреть?</div>
+        <div class="survey-scale" data-q="7">
+          <button class="survey-btn" data-v="1">1</button>
+          <button class="survey-btn" data-v="2">2</button>
+          <button class="survey-btn" data-v="3">3</button>
+          <button class="survey-btn" data-v="4">4</button>
+          <button class="survey-btn" data-v="5">5</button>
+        </div>
+      </div>
+      <div class="survey-row reveal" style="--i: 7">
+        <div class="survey-num">8.</div>
+        <div class="survey-question">Какой процесс вы бы автоматизировали первым?</div>
+        <div class="survey-scale" data-q="8">
+          <button class="survey-btn" data-v="1">1</button>
+          <button class="survey-btn" data-v="2">2</button>
+          <button class="survey-btn" data-v="3">3</button>
+          <button class="survey-btn" data-v="4">4</button>
+          <button class="survey-btn" data-v="5">5</button>
+        </div>
+      </div>
+    </div>
+    
+    <textarea class="survey-comment reveal" placeholder="Свободный комментарий — что ещё важно учесть?"></textarea>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<section class="footer section-deep">
+  <div class="container">
+    <h2 class="reveal">НЕОБАНК</h2>
+    <p class="reveal">Считаем. Строим. Автоматизируем.</p>
+    <p class="tagline reveal">Тихо, точно, с результатом.</p>
+    <div class="footer-cta reveal">
+      Следующий шаг: аудит IT-ландшафта + заполнение опросника
+    </div>
+  </div>
+</section>
+
+<script>
+// Scroll reveal
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale').forEach(el => {
+  observer.observe(el);
+});
+
+// Nav scroll effect
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 80);
+});
+
+// Progress bar
+const progressBar = document.getElementById('progressBar');
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+  progressBar.style.width = pct + '%';
+});
+
+// Counter animation
+const counters = document.querySelectorAll('.big-stat[data-target]');
+const counterObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const el = entry.target;
+      const target = parseInt(el.dataset.target);
+      let current = 0;
+      const step = Math.max(1, Math.floor(target / 40));
+      const timer = setInterval(() => {
+        current += step;
+        if (current >= target) {
+          current = target;
+          clearInterval(timer);
+        }
+        el.textContent = current;
+      }, 30);
+      counterObserver.unobserve(el);
+    }
+  });
+}, { threshold: 0.5 });
+counters.forEach(c => counterObserver.observe(c));
+
+// Survey buttons
+document.querySelectorAll('.survey-scale').forEach(scale => {
+  scale.querySelectorAll('.survey-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      scale.querySelectorAll('.survey-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+});
+</script>
+</body>
+</html>
